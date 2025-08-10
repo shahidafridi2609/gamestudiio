@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New Legacy - Game Studio</title>
     <link rel="icon" type="image/x-icon" href="assets/images/fev.png">
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800&display=swap" rel="stylesheet" />
-    <!-- Tone.js CDN for audio playback -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <style>
         * {
             margin: 0;
@@ -334,44 +331,27 @@
 const navLinks = document.getElementById('navLinks');
 const playButton = document.getElementById('playButton');
 
-// Tone.js Player variables
-let player;
+// HTML5 audio player
+const audio = new Audio('assets/audio/annihilate.mp3');
+audio.loop = true;
 let isPlaying = false;
 
-// Initialize audio player without console errors
-async function setupAudio() {
-    if (!player) {
-        try {
-            await Tone.start(); // unlock audio
-            player = new Tone.Player({
-                url: "assets/audio/annihilate.mp3", // forward slashes
-                loop: true,
-                autostart: false
-            }).toDestination();
-        } catch {
-            // Completely silent — nothing shown in console
-        }
-    }
-}
-
-// Play/Pause toggle without any errors showing
-playButton.addEventListener('click', async () => {
-    try {
-        await setupAudio();
-
-        if (!player) return; // silently exit if not ready
-
-        if (isPlaying) {
-            player.stop();
-            playButton.classList.remove('playing');
-            isPlaying = false;
-        } else if (player.loaded) {
-            player.start();
-            playButton.classList.add('playing');
-            isPlaying = true;
-        }
-    } catch {
-        // Silent fail — no logs or popups
+// Play/Pause toggle
+playButton.addEventListener('click', () => {
+    if (isPlaying) {
+        audio.pause();
+        playButton.classList.remove('playing');
+        isPlaying = false;
+    } else {
+        audio.play()
+            .then(() => {
+                playButton.classList.add('playing');
+                isPlaying = true;
+            })
+            .catch(() => {
+                // Chrome blocks autoplay — must click button to allow
+                console.warn('User interaction required to play audio');
+            });
     }
 });
 
@@ -388,7 +368,6 @@ navLinks.querySelectorAll('a').forEach(link => {
         hamburger.classList.remove('is-active');
     });
 });
-
     </script>
 </body>
 </html>
